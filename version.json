@@ -1,0 +1,28 @@
+{
+  "apk": {
+    "code": 1,
+    "name": "1.0",
+    "url": "https://raw.githubusercontent.com/lcltaro999-byte/dao-vang-3d/main/Dao-Vang-3D.apk",
+    "size": "5,2 MB",
+    "force": false,
+    "notes": [
+      "Phiên bản Đào Vàng 3D Màn Hình Ngang chính thức của ZELDA PHONE",
+      "Đồ họa 3D PBR sắc nét, 5 Vùng Mỏ, 17 Kho Báu & Boss Vua Cua Hoàng Kim",
+      "Lái Xe Ray di động né đá, 4 Linh Thú 3D (Rồng Lửa hóa Đá thành Vàng) & 4 Đầu Móc 3D",
+      "Xưởng Chế Tác Trang Sức Đá Quý vĩnh viễn & âm thanh Đàn Hạc Pha Lê Kim Cương"
+    ]
+  },
+  "web": {
+    "version": "1.0.0",
+    "url": "https://raw.githubusercontent.com/lcltaro999-byte/dao-vang-3d/main/web/1.0.0.zip",
+    "minApk": 1,
+    "checksum": "fe226bf50e66c67c3efcd7c17156593f6002423b7c6cbcd69ac8990f9eca80e5",
+    "notes": [
+      "Phiên bản Đào Vàng 3D Màn Hình Ngang chính thức của ZELDA PHONE",
+      "Đồ họa 3D PBR sắc nét, 5 Vùng Mỏ, 17 Kho Báu & Boss Vua Cua Hoàng Kim",
+      "Lái Xe Ray di động né đá, 4 Linh Thú 3D (Rồng Lửa hóa Đá thành Vàng) & 4 Đầu Móc 3D",
+      "Xưởng Chế Tác Trang Sức Đá Quý vĩnh viễn & âm thanh Đàn Hạc Pha Lê Kim Cương"
+    ],
+    "date": "2026-12-13"
+  }
+}

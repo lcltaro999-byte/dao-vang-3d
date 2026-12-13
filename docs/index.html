@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0b0d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <title>Đào Vàng 3D - ZELDA GOLD RUSH</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <script type="module" crossorigin src="./assets/index-DUvAou_H.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DzJ2o9Hf.css">
+</head>
+<body>
+  <div id="portrait-tip">
+    <span>📱 Xoay ngang điện thoại để bung toàn màn hình 3D</span>
+    <button id="btn-tip-fullscreen" type="button">⛶ Bung Ngang</button>
+  </div>
+
+  <div id="app-shell">
+    <div id="canvas-wrap">
+      <canvas id="game-canvas"></canvas>
+      <div id="fx-vignette"></div>
+      <div id="floating-layer"></div>
+    </div>
+
+    <!-- HUD MÀN HÌNH NGANG TRÊN CÙNG -->
+    <header id="hud-top" class="hidden">
+      <div class="hud-left-cluster">
+        <div class="hud-card money-card">
+          <div class="hud-money-line">
+            <span class="hud-label">MỤC TIÊU</span>
+            <span id="hud-money">$0</span>
+            <span class="hud-sep">/</span>
+            <span id="hud-target">$650</span>
+          </div>
+          <div class="progress-track">
+            <div id="hud-progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+        <div class="biome-badge" id="hud-biome">Màn 1 • Thung Lũng Hoàng Kim</div>
+        <div class="loadout-badge" id="hud-loadout">🐱 Mèo Thần Tài • 🪝 Móc Chuẩn</div>
+      </div>
+
+      <div class="hud-center-cluster">
+        <div class="fever-bar-wrap">
+          <div class="fever-bar-fill" id="hud-fever-fill"></div>
+          <span class="fever-bar-text" id="hud-fever-text">NỘ HOÀNG KIM 0%</span>
+        </div>
+        <div class="center-badges">
+          <div class="combo-badge hidden" id="hud-combo">COMBO x2</div>
+          <div id="boss-banner" class="boss-banner hidden">🦀 BOSS VUA CUA HOÀNG KIM!</div>
+        </div>
+      </div>
+
+      <div class="hud-right-cluster">
+        <div class="hud-pill time-pill" id="time-pill">
+          <span class="pill-icon">⏱️</span>
+          <span id="hud-time">60</span><small>s</small>
+        </div>
+        <button id="btn-fullscreen" class="icon-btn" title="Toàn màn hình" aria-label="Toàn màn hình">⛶</button>
+        <button id="btn-pause" class="icon-btn" aria-label="Tạm dừng">⏸</button>
+      </div>
+    </header>
+
+    <!-- GỢI Ý THAO TÁC -->
+    <div id="aim-hint" class="aim-hint hidden">
+      ◀ ▶ Lái Xe Ray tránh đá • Chạm vùng mỏ để phóng móc
+    </div>
+
+    <!-- CỤM LÁI XE GOÒNG TRÊN ĐƯỜNG RAY BÊN TAY TRÁI (TÍNH NĂNG 1) -->
+    <aside id="hud-rail" class="hidden">
+      <div class="rail-label">🚂 LÁI XE RAY</div>
+      <div class="rail-btn-pair">
+        <button class="rail-btn" id="btn-rail-left" type="button" aria-label="Chạy sang trái">◀</button>
+        <button class="rail-btn" id="btn-rail-right" type="button" aria-label="Chạy sang phải">▶</button>
+      </div>
+    </aside>
+
+    <!-- CỤM KỸ NĂNG BÊN TAY PHẢI -->
+    <aside id="hud-bottom" class="hidden">
+      <button class="skill-btn" id="skill-tnt" data-skill="tnt">
+        <span class="skill-emoji">💣</span>
+        <span class="skill-name">Pháo TNT</span>
+        <span class="skill-count" id="count-tnt">2</span>
+      </button>
+      <button class="skill-btn" id="skill-magnet" data-skill="magnet">
+        <span class="skill-emoji">🧲</span>
+        <span class="skill-name">Nam Châm</span>
+        <span class="skill-count" id="count-magnet">1</span>
+      </button>
+      <button class="skill-btn" id="skill-turbo" data-skill="turbo">
+        <span class="skill-emoji">⚡</span>
+        <span class="skill-name">Turbo X2.5</span>
+        <span class="skill-count" id="count-turbo">1</span>
+      </button>
+      <button class="skill-btn" id="skill-laser" data-skill="laser">
+        <span class="skill-emoji">🎯</span>
+        <span class="skill-name">Tia X-Quang</span>
+        <span class="skill-count" id="count-laser">1</span>
+      </button>
+    </aside>
+
+    <!-- MÀN HÌNH CHÍNH (2 CỘT MÀN HÌNH NGANG) -->
+    <section id="screen-home" class="overlay-screen home-landscape">
+      <div class="home-left-col">
+        <div class="brand-chip">
+          <span class="z-emblem">Z</span>
+          <span>ZELDA PHONE STUDIO</span>
+        </div>
+
+        <div class="hero-title-box">
+          <div class="hero-sub">XE RAY DI ĐỘNG • LINH THÚ • CHẾ TÁC ĐÁ QUÝ</div>
+          <h1 class="hero-title">ĐÀO VÀNG <span>3D</span></h1>
+          <p class="hero-desc">Lái Xe Ray né đá • Trang bị Móc Kép / Móc Khoan • Nuôi Rồng Lửa &amp; Đúc Trang Sức</p>
+        </div>
+
+        <div class="home-stats-bar">
+          <div class="stat-chip">
+            <span>⭐ Ngọc Sao</span>
+            <strong id="home-stars">3</strong>
+          </div>
+          <div class="stat-chip">
+            <span>🏆 Màn Cao Nhất</span>
+            <strong id="home-best-stage">1</strong>
+          </div>
+          <div class="stat-chip">
+            <span>💎 Đá Quý Túi</span>
+            <strong id="home-gems-total">2</strong>
+          </div>
+        </div>
+
+        <div class="quick-toggles-row">
+          <button id="btn-toggle-sound" class="mini-pill-btn">
+            <span id="sound-icon">🔊</span> <span id="sound-label">Âm Thanh: Bật</span>
+          </button>
+          <button id="btn-toggle-quality" class="mini-pill-btn">
+            ✨ <span id="quality-label">Siêu Nét (HD+)</span>
+          </button>
+          <button id="btn-check-update" class="mini-pill-btn gold-pill-btn">
+            🔄 <span id="version-label">v1.0.0 · Cập nhật</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="home-right-col">
+        <button id="btn-continue" class="primary-gold-btn hidden">
+          <span class="btn-main-text">▶ TIẾP TỤC HÀNH TRÌNH</span>
+          <span class="btn-sub-text" id="continue-desc">Màn 2 • $1,250</span>
+        </button>
+
+        <div class="play-modes-row">
+          <button id="btn-play-campaign" class="primary-gold-btn">
+            <span class="btn-main-text">⛏️ CHINH PHỤC MỎ</span>
+            <span class="btn-sub-text">Vượt màn • Săn Boss</span>
+          </button>
+          <button id="btn-play-timeattack" class="secondary-dark-btn">
+            <span>⚡ ĐUA 90 GIÂY</span>
+            <small id="home-best-rush">Kỷ lục: $0</small>
+          </button>
+        </div>
+
+        <div class="home-grid-btns">
+          <button id="btn-open-loadout" class="grid-card-btn highlight-card">
+            <span class="g-icon">🐉</span>
+            <div>
+              <div class="g-title">Linh Thú &amp; Móc 3D</div>
+              <small id="loadout-badge">🐱 Mèo • 🪝 Móc Chuẩn</small>
+            </div>
+          </button>
+          <button id="btn-open-jewelry" class="grid-card-btn highlight-card">
+            <span class="g-icon">💍</span>
+            <div>
+              <div class="g-title">Chế Tác Trang Sức</div>
+              <small id="jewelry-badge">Đúc Nhẫn &amp; Ấn Rồng</small>
+            </div>
+          </button>
+          <button id="btn-open-forge" class="grid-card-btn">
+            <span class="g-icon">🛠️</span>
+            <div>
+              <div class="g-title">Xưởng Rèn Tời</div>
+              <small id="forge-badge">Nâng cấp vĩnh viễn</small>
+            </div>
+          </button>
+          <button id="btn-open-museum" class="grid-card-btn">
+            <span class="g-icon">🏆</span>
+            <div>
+              <div class="g-title">Kho Báu &amp; Thưởng</div>
+              <small id="museum-badge">0/17 đã mở</small>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODAL TÍNH NĂNG 2 & 3: LINH THÚ PHỤ ĐÀO & ĐẦU MÓC 3D -->
+    <section id="screen-loadout" class="overlay-screen modal-screen hidden">
+      <div class="modal-panel wide-panel">
+        <div class="modal-header">
+          <div>
+            <div class="modal-eyebrow">TRANG BỊ ĐỒNG HÀNH &amp; VŨ KHÍ ĐÀO MỎ</div>
+            <h2 class="modal-title">LINH THÚ 3D &amp; ĐẦU MÓC ĐA NĂNG</h2>
+          </div>
+          <div class="tab-bar">
+            <button class="tab-btn loadout-tab-btn active" data-ltab="pets">🐾 Linh Thú 3D (4)</button>
+            <button class="tab-btn loadout-tab-btn" data-ltab="hooks">🪝 Đầu Móc 3D (4)</button>
+          </div>
+          <div class="header-right-actions">
+            <div class="wallet-badge star-wallet">⭐ <span id="loadout-stars">0</span></div>
+            <button id="btn-close-loadout" class="secondary-dark-btn inline-btn">ĐÓNG ✕</button>
+          </div>
+        </div>
+
+        <div id="ltab-pets" class="upgrade-grid-landscape"></div>
+        <div id="ltab-hooks" class="upgrade-grid-landscape hidden"></div>
+      </div>
+    </section>
+
+    <!-- MODAL TÍNH NĂNG 6: XƯỞNG CHẾ TÁC TRANG SỨC ĐÁ QUÝ -->
+    <section id="screen-jewelry" class="overlay-screen modal-screen hidden">
+      <div class="modal-panel wide-panel">
+        <div class="modal-header">
+          <div>
+            <div class="modal-eyebrow">ĐÀO ĐÁ QUÝ RƠI NGUYÊN LIỆU ĐÚC BẢO VẬT VĨNH VIỄN</div>
+            <h2 class="modal-title">XƯỞNG CHẾ TÁC TRANG SỨC ZELDA</h2>
+          </div>
+          <div class="gem-pouch-bar" id="gem-pouch-bar">
+            <span>💎 <b id="gem-diamond">0</b></span>
+            <span>♦️ <b id="gem-ruby">0</b></span>
+            <span>❇️ <b id="gem-emerald">0</b></span>
+            <span>🌟 <b id="gem-zgold">0</b></span>
+          </div>
+          <button id="btn-close-jewelry" class="secondary-dark-btn inline-btn">ĐÓNG ✕</button>
+        </div>
+
+        <div id="jewelry-list" class="upgrade-grid-landscape"></div>
+      </div>
+    </section>
+
+    <!-- CỬA HÀNG GIỮA MÀN -->
+    <section id="screen-shop" class="overlay-screen modal-screen hidden">
+      <div class="modal-panel wide-panel">
+        <div class="modal-header">
+          <div>
+            <div class="modal-eyebrow" id="shop-stage-done">HOÀN THÀNH MÀN 1!</div>
+            <h2 class="modal-title">TRẠM TIẾP TẾ THỢ MỎ</h2>
+          </div>
+          <p class="shop-keeper-quote" id="shop-quote">
+            “Sắm thêm đồ nghề đi bạn hiền, màn sau nhiều Kim Cương lắm đó!”
+          </p>
+          <div class="wallet-badge">
+            💰 <span id="shop-money">$0</span>
+          </div>
+        </div>
+
+        <div id="shop-items-grid" class="shop-grid-landscape"></div>
+
+        <div class="modal-footer-landscape">
+          <div class="next-target-info">
+            Mục tiêu màn <span id="shop-next-level">2</span>: <strong id="shop-next-goal">$1,400</strong>
+          </div>
+          <div class="shop-footer-btns">
+            <button id="btn-shop-jewelry" class="secondary-dark-btn inline-btn">💍 Đúc Trang Sức</button>
+            <button id="btn-shop-loadout" class="secondary-dark-btn inline-btn">🐉 Đổi Móc / Thú</button>
+            <button id="btn-next-level" class="primary-gold-btn compact-btn">
+              XUỐNG MỎ TIẾP THEO ▶
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- XƯỞNG RÈN NÂNG CẤP VĨNH VIỄN -->
+    <section id="screen-forge" class="overlay-screen modal-screen hidden">
+      <div class="modal-panel wide-panel">
+        <div class="modal-header">
+          <div>
+            <div class="modal-eyebrow">NÂNG CẤP ĐỘNG CƠ TỜI BẰNG NGỌC SAO</div>
+            <h2 class="modal-title">XƯỞNG RÈN HOÀNG KIM</h2>
+          </div>
+          <div class="header-right-actions">
+            <div class="wallet-badge star-wallet">⭐ <span id="forge-stars">0</span></div>
+            <button id="btn-close-forge" class="secondary-dark-btn inline-btn">ĐÓNG ✕</button>
+          </div>
+        </div>
+
+        <div id="forge-list" class="upgrade-grid-landscape"></div>
+      </div>
+    </section>
+
+    <!-- BẢO TÀNG KHO BÁU & THÀNH TỰU -->
+    <section id="screen-museum" class="overlay-screen modal-screen hidden">
+      <div class="modal-panel wide-panel">
+        <div class="modal-header">
+          <div>
+            <div class="modal-eyebrow">SỔ TAY ĐỊA CHẤT &amp; THƯỞNG SAO</div>
+            <h2 class="modal-title">BẢO TÀNG KHO BÁU 3D</h2>
+          </div>
+          <div class="tab-bar">
+            <button class="tab-btn museum-tab-btn active" data-tab="collection">💎 Khoáng Sản (17)</button>
+            <button class="tab-btn museum-tab-btn" data-tab="achievements">🏆 Thành Tựu</button>
+          </div>
+          <button id="btn-close-museum-top" class="icon-btn">✕</button>
+        </div>
+
+        <div id="tab-collection" class="museum-grid-landscape"></div>
+        <div id="tab-achievements" class="upgrade-grid-landscape hidden"></div>
+
+        <div class="modal-footer-landscape end-only">
+          <button id="btn-close-museum" class="secondary-dark-btn inline-btn">QUAY LẠI</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH KẾT THÚC / TẠM DỪNG -->
+    <section id="screen-dialog" class="overlay-screen modal-screen hidden">
+      <div class="modal-panel dialog-panel">
+        <div class="dialog-top-row">
+          <div class="dialog-icon" id="dialog-icon">🏆</div>
+          <div>
+            <div class="modal-eyebrow" id="dialog-eyebrow">KẾT QUẢ CHUYẾN ĐI</div>
+            <h2 class="modal-title" id="dialog-title">HẾT GIỜ ĐÀO MỎ!</h2>
+          </div>
+        </div>
+        <p class="dialog-body" id="dialog-body"></p>
+
+        <div id="dialog-stats" class="dialog-stats-box"></div>
+
+        <div class="dialog-actions-landscape" id="dialog-actions">
+          <button id="btn-dialog-home" class="secondary-dark-btn">VỀ TRANG CHỦ</button>
+          <button id="btn-dialog-primary" class="primary-gold-btn compact-btn">CHƠI LẠI</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+</body>
+</html>
